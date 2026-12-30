@@ -110,7 +110,7 @@ class AppTest {
         assertEquals(listOf("135.00", "120.00"), goals.measurements(id).map { it.value.toString() })
         val html = page("/goals/$id")
         assertTrue(html.contains("Slow &lt;b&gt;week&lt;/b&gt;"))
-        assertTrue(html.contains("Week of 28 Jun – 4 Jul"))
+        assertTrue(html.contains("Week 28 Jun – 4 Jul"))
         assertTrue(html.contains("+15 subs since 30 Jun"))
         assertTrue(html.contains("Behind"))
     }

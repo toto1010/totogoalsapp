@@ -46,11 +46,12 @@ class GoalView(val goal: Goal, val progress: Progress, val latest: Measurement?,
     private val unit = if (goal.unit.isEmpty() || goal.unit == "%") goal.unit else " ${goal.unit}"
     val current: String = when (goal.progressType) {
         ProgressType.SUBGOALS -> percentDone
-        else -> (latest?.value ?: goal.startValue!!).pretty()
+        ProgressType.PERCENT -> (latest?.value ?: goal.startValue!!).pretty() + "%"
+        ProgressType.NUMBER -> (latest?.value ?: goal.startValue!!).pretty()
     }
     val target: String = when (goal.progressType) {
         ProgressType.SUBGOALS -> "of planned subgoals"
-        ProgressType.PERCENT -> "%"
+        ProgressType.PERCENT -> "done"
         ProgressType.NUMBER -> "of ${goal.targetValue!!.pretty()}$unit".takeIf { goal.startValue!!.signum() == 0 }
             ?: "to reach ${goal.targetValue.pretty()}$unit"
     }
@@ -58,9 +59,9 @@ class GoalView(val goal: Goal, val progress: Progress, val latest: Measurement?,
     /** Last change, so a goal that is behind but moving the right way can be told apart. */
     val trend: String? = if (latest != null && previous != null) {
         val change = latest.value - previous.value
-        val sign = if (change.signum() > 0) "+" else ""
+        val sign = if (change.signum() > 0) "+" else "−"
         if (change.signum() == 0) "no change since ${previous.measuredOn.format(DAY_MONTH)}"
-        else "$sign${change.pretty()}$unit since ${previous.measuredOn.format(DAY_MONTH)}"
+        else "$sign${change.abs().pretty()}$unit since ${previous.measuredOn.format(DAY_MONTH)}"
     } else {
         null
     }
@@ -125,7 +126,7 @@ class CommentView(val comment: Comment) {
     val id = comment.id
     val body = comment.body
     val label = if (comment.scope == CommentScope.WEEK) {
-        "Week of ${Period.WEEK.describe(Period.WEEK.startOf(comment.entryDate))}"
+        "Week ${Period.WEEK.describe(Period.WEEK.startOf(comment.entryDate))}"
     } else {
         null
     }

@@ -63,6 +63,10 @@ class GoalController(
         return form(model, form, null)
     }
 
+    /** Reached by refreshing after a rejected new goal. */
+    @GetMapping("/goals")
+    fun list() = "redirect:/year"
+
     @PostMapping("/goals")
     fun create(@ModelAttribute("form") form: GoalForm, errors: BindingResult, model: Model): Any =
         submit(form, errors, model, null) { "redirect:/goals/${service.create(form)}" }

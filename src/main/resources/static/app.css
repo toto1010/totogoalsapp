@@ -78,7 +78,7 @@ main > section { margin-top: 2.5rem; }
 button, input, select, textarea { font: inherit; color: inherit; }
 input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea {
   width: 100%; min-height: 2.75rem; padding: 0.45rem 0.7rem;
-  background: var(--sheet); border: 1px solid var(--soft); border-radius: 4px;
+  background: var(--sheet); border: 1px solid var(--soft); border-radius: 4px; font-weight: 400;
 }
 input::placeholder, textarea::placeholder { color: var(--soft); opacity: 0.8; }
 textarea { resize: vertical; }
@@ -130,7 +130,9 @@ legend { font-weight: 600; padding: 0; }
 .chart section { margin-top: 2rem; }
 .chart section h2 { display: inline-block; position: relative; color: var(--cat); background: var(--paper); padding-right: 0.5rem; }
 .goal { padding: 0.4rem 0 1.25rem; }
-.goal-line { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.5rem; align-items: baseline; gap: 0 1.5rem; position: relative; background: var(--paper); padding-bottom: 0.3rem; }
+.goal-line { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.5rem; align-items: baseline; gap: 0 1.5rem; position: relative; padding-bottom: 0.3rem; }
+/* Text stays readable where the Today line passes behind it. */
+.goal-line a, .goal-line .figures, .goal-line .pace, .goal .meta span { background: var(--paper); }
 .goal-line h3 { font-size: 1.1875rem; overflow-wrap: anywhere; }
 .goal-line h3 a { text-decoration: none; }
 .goal-line h3 a:hover { text-decoration: underline; }
@@ -138,7 +140,7 @@ legend { font-weight: 600; padding: 0; }
 .axis { position: relative; height: 0.875rem; }
 .axis .track { position: absolute; z-index: -1; }
 .chart { isolation: isolate; }
-.goal .meta { position: relative; background: var(--paper); padding-top: 0.2rem; }
+.goal .meta { position: relative; padding-top: 0.2rem; }
 .goal.closed { opacity: 0.65; }
 
 /* Today */
@@ -212,4 +214,5 @@ legend { font-weight: 600; padding: 0; }
   .journal .entry { grid-column: 1; }
   .journal h3 { grid-row: auto; }
   .subgoal { flex-wrap: wrap; }
+  .subgoal .subgoal-actions { flex-basis: 100%; justify-content: flex-start; margin-left: 2.25rem; }
 }

@@ -33,7 +33,7 @@
       <input type="hidden" name="back" th:value="${back}">
       <button class="quiet" type="submit" th:text="'Move to ' + ${item.periodWord}">Move to this week</button>
     </form>
-    <form th:action="@{/subgoals/{id}/delete(id=${item.id})}" method="post" hx-swap="innerHTML show:none">
+    <form th:if="${!showGoal or item.missed}" th:action="@{/subgoals/{id}/delete(id=${item.id})}" method="post" hx-swap="innerHTML show:none">
       <input type="hidden" name="back" th:value="${back}">
       <button class="quiet" type="submit" th:aria-label="'Delete ' + ${item.title}">Delete</button>
     </form>
