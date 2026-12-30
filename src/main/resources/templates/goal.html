@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${page.view.goal.title}, 'goal', ~{::main})}">
+<body>
+<main th:with="view=${page.view}, goal=${page.view.goal}, here='/goals/' + ${page.view.goal.id}, date=${#temporals.format(today, 'yyyy-MM-dd')}"
+      th:class="'c-' + ${goal.category.color}">
+  <p class="crumb"><a th:href="@{/year/{y}(y=${goal.year})}" th:text="${goal.year} + ' goals'">2027 goals</a></p>
+  <div class="goal-head">
+    <h1 th:text="${goal.title}">Average weight</h1>
+    <span class="pace" th:classappend="${view.paceClass}" th:text="${view.paceLabel}">On track</span>
+  </div>
+  <p class="description" th:unless="${goal.description.isEmpty()}" th:text="${goal.description}"></p>
+
+  <div class="big-progress">
+    <div th:replace="~{parts :: figures(${view})}"></div>
+    <div class="track" role="img" th:aria-label="${view.percentDone} + ' done'">
+      <div class="fill" th:style="${view.fillStyle}"></div>
+      <div class="expected" th:style="${view.expectedStyle}" title="Even pace for today"></div>
+    </div>
+    <p class="meta">
+      <span class="tag" th:text="${goal.category.name}">Health</span>
+      <span th:text="${view.dueText}">due 31 Dec</span>
+      <span th:if="${view.updatedText}" th:text="${view.updatedText}">updated 26 Dec</span>
+      <span th:if="${view.trend}" th:text="${view.trend}"></span>
+    </p>
+    <form th:if="${goal.source.name() == 'WEIGHT_APP'}" th:action="@{/goals/{id}/read-weight(id=${goal.id})}" method="post" hx-swap="innerHTML show:none" class="inline">
+      <span>Average of the last finished 14-day block, read daily from the weight app.</span>
+      <button class="quiet" type="submit">Read now</button>
+    </form>
+  </div>
+
+  <section>
+    <h2>Check in</h2>
+    <form th:replace="~{parts :: checkin(${view}, ${here}, ${date})}"></form>
+  </section>
+
+  <section>
+    <h2>Subgoals</h2>
+    <p class="empty" th:if="${page.current.isEmpty() and page.upcoming.isEmpty() and page.recurrences.isEmpty()}">
+      Nothing planned yet. Add something to do on a day, in a week or in a month.
+    </p>
+    <ul class="subgoals" th:unless="${page.current.isEmpty()}">
+      <th:block th:each="item : ${page.current}"><li th:replace="~{parts :: subgoal(${item}, ${here}, false, true)}"></li></th:block>
+    </ul>
+
+    <details class="add" th:open="${page.current.isEmpty() and page.recurrences.isEmpty()}">
+      <summary>Add subgoal</summary>
+      <form th:action="@{/goals/{id}/subgoals(id=${goal.id})}" method="post" hx-swap="innerHTML show:none" class="fields">
+        <label class="wide">What to do <input name="title" required maxlength="200"></label>
+        <label>For
+          <select name="period"><option value="DAY">a day</option><option value="WEEK" selected>a week</option><option value="MONTH">a month</option></select>
+        </label>
+        <label>Times <input type="number" name="times" value="1" min="1" max="100" required></label>
+        <label>Starting <input type="date" name="date" th:value="${#temporals.format(today.isBefore(goal.startsOn) ? goal.startsOn : today, 'yyyy-MM-dd')}" th:max="${#temporals.format(goal.endsOn, 'yyyy-MM-dd')}"></label>
+        <label class="check"><input type="checkbox" name="repeats" value="true"> Repeat until the goal ends</label>
+        <button class="button" type="submit">Add subgoal</button>
+      </form>
+    </details>
+
+    <th:block th:unless="${page.recurrences.isEmpty()}">
+      <h3>Repeating</h3>
+      <ul class="plain">
+        <li th:each="r : ${page.recurrences}" class="recurrence">
+          <span><b th:text="${r.title}">Publish a video</b> <span th:text="${r.rhythm}">every week</span>
+            <small th:if="${r.status}" th:text="${r.status}">starts 1 Jan</small></span>
+          <span class="subgoal-actions">
+            <form th:unless="${r.stopped}" th:action="@{/recurrences/{id}/stop(id=${r.id})}" method="post" hx-swap="innerHTML show:none">
+              <input type="hidden" name="back" th:value="${here}"><button class="quiet" type="submit">Stop repeating</button>
+            </form>
+            <details class="danger"><summary>Delete</summary>
+              <form th:action="@{/recurrences/{id}/delete(id=${r.id})}" method="post" hx-swap="innerHTML show:none">
+                <input type="hidden" name="back" th:value="${here}"><button class="button red" type="submit">Delete with its history</button>
+              </form>
+            </details>
+          </span>
+        </li>
+      </ul>
+    </th:block>
+
+    <details th:unless="${page.upcoming.isEmpty()}">
+      <summary th:text="'Coming up (' + ${page.upcoming.size()} + ')'">Coming up</summary>
+      <ul class="subgoals"><th:block th:each="item : ${page.upcoming}"><li th:replace="~{parts :: subgoal(${item}, ${here}, false, false)}"></li></th:block></ul>
+    </details>
+    <details th:unless="${page.past.isEmpty()}">
+      <summary th:text="'Earlier (' + ${page.past.size()} + ')'">Earlier</summary>
+      <ul class="subgoals"><th:block th:each="item : ${page.past}"><li th:replace="~{parts :: subgoal(${item}, ${here}, false, true)}"></li></th:block></ul>
+    </details>
+  </section>
+
+  <section>
+    <h2>Journal</h2>
+    <p class="empty" th:if="${page.journal.isEmpty()}">Your check-ins will show up here.</p>
+    <ol class="journal" th:unless="${page.journal.isEmpty()}">
+      <li th:each="day : ${page.journal}">
+        <h3 th:text="${day.date}">30 Dec 2026</h3>
+        <div th:if="${day.measurement}" class="entry">
+          <p><b th:text="${day.value} + (${goal.unit == '%' or goal.unit.isEmpty()} ? ${goal.unit} : ' ' + ${goal.unit})">76.76 kg</b></p>
+          <form th:action="@{/measurements/{id}/delete(id=${day.measurement.id})}" method="post" hx-swap="innerHTML show:none">
+            <input type="hidden" name="back" th:value="${here}"><button class="quiet" type="submit">Delete</button>
+          </form>
+        </div>
+        <div th:each="c : ${day.comments}" class="entry">
+          <p><small th:if="${c.label}" th:text="${c.label}">Week of</small><span class="body" th:text="${c.body}">Comment</span></p>
+          <form th:action="@{/comments/{id}/delete(id=${c.id})}" method="post" hx-swap="innerHTML show:none">
+            <input type="hidden" name="back" th:value="${here}"><button class="quiet" type="submit">Delete</button>
+          </form>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="manage">
+    <a class="button plain" th:href="@{/goals/{id}/edit(id=${goal.id})}">Edit goal</a>
+    <form th:action="@{/goals/{id}/status(id=${goal.id})}" method="post">
+      <button th:if="${goal.active}" class="button plain" name="status" value="DONE">Mark as done</button>
+      <button th:if="${goal.active}" class="button plain" name="status" value="DROPPED">Drop goal</button>
+      <button th:unless="${goal.active}" class="button plain" name="status" value="ACTIVE">Reopen goal</button>
+    </form>
+    <details class="danger"><summary>Delete goal</summary>
+      <form th:action="@{/goals/{id}/delete(id=${goal.id})}" method="post">
+        <button class="button red" type="submit">Delete goal, subgoals and journal</button>
+      </form>
+    </details>
+  </footer>
+</main>
+</body>
+</html>

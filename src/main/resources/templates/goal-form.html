@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${goalId == null ? 'Add goal' : 'Edit goal'}, 'form', ~{::main})}">
+<body>
+<main class="narrow">
+  <h1 th:text="${goalId == null} ? 'Add goal' : 'Edit goal'">Add goal</h1>
+  <form class="fields goal-form" method="post" th:action="${goalId == null} ? @{/goals} : @{/goals/{id}(id=${goalId})}">
+    <label class="wide">Goal <input name="title" th:value="${form.title}" required maxlength="200" placeholder="Reach 1000 subscribers"></label>
+    <label class="wide">Why it matters <textarea name="description" rows="2" th:text="${form.description}"></textarea></label>
+    <label>Category
+      <select name="categoryId">
+        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == form.categoryId}">Health</option>
+      </select>
+    </label>
+    <label>Year <input type="number" name="year" th:value="${form.year}" min="2000" max="2100" required></label>
+    <label>Start date <input type="date" name="startsOn" th:value="${form.startsOn == null ? '' : #temporals.format(form.startsOn, 'yyyy-MM-dd')}">
+      <small>Empty: 1 January, or today if the year has begun</small></label>
+    <label>Due date <input type="date" name="dueDate" th:value="${form.dueDate == null ? '' : #temporals.format(form.dueDate, 'yyyy-MM-dd')}">
+      <small>Empty: 31 December</small></label>
+
+    <fieldset class="wide">
+      <legend>How do you measure it?</legend>
+      <label class="check"><input type="radio" name="progressType" id="type-number" value="NUMBER" th:checked="${form.progressType.name() == 'NUMBER'}"> A number, such as subscribers or kilograms</label>
+      <label class="check"><input type="radio" name="progressType" value="SUBGOALS" th:checked="${form.progressType.name() == 'SUBGOALS'}"> Completed subgoals</label>
+      <label class="check"><input type="radio" name="progressType" value="PERCENT" th:checked="${form.progressType.name() == 'PERCENT'}"> A percentage you set yourself</label>
+    </fieldset>
+
+    <div class="only-number wide fields">
+      <label th:if="${weightAvailable}" class="wide">Where the number comes from
+        <select name="source" id="source">
+          <option value="MANUAL" th:selected="${form.source.name() == 'MANUAL'}">I enter it at check-ins</option>
+          <option value="WEIGHT_APP" id="source-weight" th:selected="${form.source.name() == 'WEIGHT_APP'}">Weight app: average of the last finished 14-day block</option>
+        </select>
+      </label>
+      <label>Start <input type="number" step="0.01" name="startValue" th:value="${form.startValue}">
+        <small>Empty: 0, or the latest average from the weight app</small></label>
+      <label>Target <input type="number" step="0.01" name="targetValue" th:value="${form.targetValue}">
+        <small>Can be lower than the start</small></label>
+      <label>Unit <input name="unit" th:value="${form.unit}" maxlength="20" placeholder="kg, km, subs"></label>
+    </div>
+
+    <div class="wide actions">
+      <button class="button" type="submit" th:text="${goalId == null} ? 'Add goal' : 'Save changes'">Add goal</button>
+      <a th:href="${goalId == null} ? @{/year} : @{/goals/{id}(id=${goalId})}">Cancel</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

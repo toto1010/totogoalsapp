@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${page.year}, 'year', ~{::main})}">
+<body>
+<main>
+  <div class="year-head">
+    <h1 th:text="${page.year}">2027</h1>
+    <p th:text="${page.summary}">41% of the year has passed</p>
+    <nav class="years" aria-label="Other years">
+      <a th:href="@{/year/{y}(y=${page.previous})}" th:text="${page.previous}">2026</a>
+      <a th:href="@{/year/{y}(y=${page.next})}" th:text="${page.next}">2028</a>
+    </nav>
+  </div>
+
+  <p class="empty" th:if="${page.groups.isEmpty()}">
+    No goals for this year. <a th:href="@{/goals/new(year=${page.year})}" th:text="'Add a goal for ' + ${page.year}">Add a goal</a>
+  </p>
+
+  <div class="chart" th:unless="${page.groups.isEmpty()}">
+    <div class="today-line" th:if="${page.todayStyle}" th:style="${page.todayStyle}"><span>Today</span></div>
+    <ol class="months" aria-hidden="true"><li th:each="m : ${page.months}" th:text="${m}">Jan</li></ol>
+    <section th:each="group : ${page.groups}" th:class="'c-' + ${group.category.color}">
+      <h2 th:text="${group.category.name}">Health</h2>
+      <article class="goal" th:each="view : ${group.goals}" th:classappend="${view.goal.active} ? '' : 'closed'">
+        <div class="goal-line">
+          <h3><a th:href="@{/goals/{id}(id=${view.goal.id})}" th:text="${view.goal.title}">Average weight</a></h3>
+          <div th:replace="~{parts :: figures(${view})}"></div>
+          <span class="pace" th:classappend="${view.paceClass}" th:text="${view.paceLabel}">Behind</span>
+        </div>
+        <div class="axis">
+          <div class="track" th:style="${view.trackStyle}" role="img"
+               th:aria-label="${view.percentDone} + ' done, ' + ${view.dueText}">
+            <div class="fill" th:style="${view.fillStyle}"></div>
+          </div>
+        </div>
+        <p class="meta">
+          <span th:text="${view.dueText}">due 31 Dec</span>
+          <span th:if="${view.trend}" th:text="${view.trend}">-0.12 kg since 12 Dec</span>
+        </p>
+      </article>
+    </section>
+  </div>
+  <p class="hint" th:if="${page.todayStyle != null and !page.groups.isEmpty()}">
+    Each bar covers the time a goal has. A bar filled up to the Today line is on an even pace.
+  </p>
+</main>
+</body>
+</html>

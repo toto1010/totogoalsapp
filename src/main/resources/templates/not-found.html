@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Not found', 'none', ~{::main})}">
+<body>
+<main class="narrow">
+  <h1>Not found</h1>
+  <p>This page or goal no longer exists. <a th:href="@{/year}">See this year's goals</a></p>
+</main>
+</body>
+</html>

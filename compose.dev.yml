@@ -1,0 +1,10 @@
+# Only for development: an empty database on localhost:5432 with the app's default settings.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: goals
+      POSTGRES_USER: goals
+      POSTGRES_PASSWORD: goals
+    ports:
+      - "127.0.0.1:5432:5432"

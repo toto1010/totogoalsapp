@@ -1,0 +1,27 @@
+spring:
+  application.name: goals
+  datasource:
+    url: ${GOALS_DB_URL:jdbc:postgresql://localhost:5432/goals}
+    username: ${GOALS_DB_USER:goals}
+    password: ${GOALS_DB_PASSWORD:goals}
+    hikari:
+      schema: goals
+      maximum-pool-size: 4
+  flyway:
+    schemas: goals
+    default-schema: goals
+  mvc.format.date: iso
+  web:
+    locale: en
+    locale-resolver: fixed
+server:
+  port: ${PORT:8080}
+  compression.enabled: true
+  servlet.session.tracking-modes: cookie
+
+goals:
+  timezone: ${GOALS_TIMEZONE:Europe/Warsaw}
+  weight-app:
+    # Base address of the weight app. Leave empty to switch the connection off.
+    url: ${WEIGHT_APP_URL:}
+    cron: ${WEIGHT_APP_CRON:0 15 7 * * *}

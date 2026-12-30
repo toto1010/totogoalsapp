@@ -1,0 +1,66 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- One day/week/month subgoal with its tick or counter. -->
+<li th:fragment="subgoal(item, back, showGoal, allowMove)" class="subgoal" th:classappend="${item.complete} ? 'complete'">
+  <form th:unless="${item.counted}" th:action="@{/subgoals/{id}/done(id=${item.id})}" method="post" hx-swap="innerHTML show:none">
+    <input type="hidden" name="back" th:value="${back}">
+    <input type="hidden" name="delta" th:value="${item.complete} ? -1 : 1">
+    <button class="tick" type="submit" th:attr="aria-pressed=${item.complete}" th:aria-label="'Done: ' + ${item.title}"></button>
+  </form>
+  <div class="counter" th:if="${item.counted}">
+    <form th:action="@{/subgoals/{id}/done(id=${item.id})}" method="post" hx-swap="innerHTML show:none">
+      <input type="hidden" name="back" th:value="${back}"><input type="hidden" name="delta" value="-1">
+      <button type="submit" th:aria-label="'One less: ' + ${item.title}" th:disabled="${item.subgoal.doneCount == 0}">−</button>
+    </form>
+    <span th:text="${item.count}">1 of 3</span>
+    <form th:action="@{/subgoals/{id}/done(id=${item.id})}" method="post" hx-swap="innerHTML show:none">
+      <input type="hidden" name="back" th:value="${back}"><input type="hidden" name="delta" value="1">
+      <button type="submit" th:aria-label="'One more: ' + ${item.title}" th:disabled="${item.complete}">+</button>
+    </form>
+  </div>
+  <div class="subgoal-text">
+    <span class="subgoal-title" th:text="${item.title}">Publish a video</span>
+    <small>
+      <a th:if="${showGoal}" th:href="@{/goals/{id}(id=${item.goal.id})}" th:text="${item.goal.title}">Goal</a>
+      <span th:unless="${showGoal and !item.missed}" th:text="${item.whenText}">28 Dec</span>
+      <span class="late" th:if="${item.missed}">missed</span>
+      <span th:if="${item.movedText}" th:text="${item.movedText}">moved from 21 Dec</span>
+    </small>
+  </div>
+  <div class="subgoal-actions" th:if="${item.single}">
+    <form th:if="${allowMove and item.missed}" th:action="@{/subgoals/{id}/move(id=${item.id})}" method="post" hx-swap="innerHTML show:none">
+      <input type="hidden" name="back" th:value="${back}">
+      <button class="quiet" type="submit" th:text="'Move to ' + ${item.periodWord}">Move to this week</button>
+    </form>
+    <form th:action="@{/subgoals/{id}/delete(id=${item.id})}" method="post" hx-swap="innerHTML show:none">
+      <input type="hidden" name="back" th:value="${back}">
+      <button class="quiet" type="submit" th:aria-label="'Delete ' + ${item.title}">Delete</button>
+    </form>
+  </div>
+</li>
+
+<!-- Comment and, when the goal takes one, a new value. -->
+<form th:fragment="checkin(view, back, today)" class="checkin" th:action="@{/goals/{id}/check-ins(id=${view.goal.id})}" method="post" hx-swap="innerHTML show:none">
+  <input type="hidden" name="back" th:value="${back}">
+  <label class="wide">Comment
+    <textarea name="body" rows="2" placeholder="What moved, what got in the way?"></textarea>
+  </label>
+  <label th:if="${view.goal.acceptsValue}">
+    <span th:text="${view.goal.unit.isEmpty()} ? 'New value' : 'New value (' + ${view.goal.unit} + ')'">New value</span>
+    <input type="number" step="0.01" inputmode="decimal" name="value" th:placeholder="${view.current}">
+  </label>
+  <label>About
+    <select name="scope"><option value="DAY">the day</option><option value="WEEK">the whole week</option></select>
+  </label>
+  <label>Date <input type="date" name="date" th:value="${today}" th:max="${today}"></label>
+  <button class="button" type="submit">Save check-in</button>
+</form>
+
+<div th:fragment="figures(view)" class="figures">
+  <strong th:text="${view.current}">76.76</strong>
+  <span th:text="${view.target}">to reach 75 kg</span>
+</div>
+
+</body>
+</html>

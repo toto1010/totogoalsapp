@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, active, content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}'>
+  <title th:text="${title} + ' – Goals'">Goals</title>
+  <link rel="icon" th:href="@{/icon.svg}" type="image/svg+xml">
+  <link rel="stylesheet" th:href="@{/app.css}">
+  <script defer th:src="@{/webjars/htmx.org/2.0.4/dist/htmx.min.js}"></script>
+</head>
+<body hx-boost="true">
+  <header class="top">
+    <nav aria-label="Main">
+      <a th:href="@{/}" th:attr="aria-current=${active == 'today'} ? 'page' : null">Today</a>
+      <a th:href="@{/year}" th:attr="aria-current=${active == 'year'} ? 'page' : null">Year</a>
+      <a th:href="@{/categories}" th:attr="aria-current=${active == 'categories'} ? 'page' : null">Categories</a>
+    </nav>
+    <a class="button" th:href="@{/goals/new}">Add goal</a>
+  </header>
+  <p class="message error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <p class="message" role="status" th:if="${notice}" th:text="${notice}"></p>
+  <main th:replace="${content}"></main>
+</body>
+</html>

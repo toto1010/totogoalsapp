@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Categories', 'categories', ~{::main})}">
+<body>
+<main class="narrow">
+  <h1>Categories</h1>
+  <ul class="plain">
+    <li th:each="c : ${categories}" class="category" th:classappend="'c-' + ${c.color}">
+      <form class="inline" th:action="@{/categories/{id}(id=${c.id})}" method="post">
+        <span class="swatch"></span>
+        <input name="name" th:value="${c.name}" required maxlength="60" aria-label="Name">
+        <select name="color" aria-label="Color"><option th:each="x : ${colors}" th:value="${x}" th:text="${x}" th:selected="${x == c.color}">teal</option></select>
+        <button class="quiet" type="submit">Save</button>
+      </form>
+      <form th:action="@{/categories/{id}/delete(id=${c.id})}" method="post"><button class="quiet" type="submit" th:aria-label="'Delete ' + ${c.name}">Delete</button></form>
+    </li>
+  </ul>
+  <h2>Add category</h2>
+  <form class="inline" th:action="@{/categories}" method="post">
+    <input name="name" required maxlength="60" aria-label="Name" placeholder="Finance">
+    <select name="color" aria-label="Color"><option th:each="x : ${colors}" th:value="${x}" th:text="${x}">teal</option></select>
+    <button class="button" type="submit">Add category</button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Today', 'today', ~{::main})}">
+<body>
+<main>
+  <h1 th:text="${page.date}">Wednesday, 30 December</h1>
+
+  <p class="empty" th:if="${page.goals.isEmpty()}">
+    No goals yet. <a th:href="@{/goals/new}">Add your first goal</a>, then break it into things to do each day, week or month.
+  </p>
+
+  <div class="periods" th:unless="${page.goals.isEmpty()}">
+    <section th:each="section : ${page.sections}">
+      <h2><span th:text="${section.title}">This week</span> <small th:text="${section.dates}">28 Dec – 3 Jan</small></h2>
+      <p class="empty" th:if="${section.items.isEmpty()}">Nothing planned.</p>
+      <ul class="subgoals" th:unless="${section.items.isEmpty()}">
+        <th:block th:each="item : ${section.items}"><li th:replace="~{parts :: subgoal(${item}, '/', true, false)}"></li></th:block>
+      </ul>
+    </section>
+  </div>
+
+  <section th:unless="${page.missed.isEmpty()}">
+    <h2>Missed</h2>
+    <ul class="subgoals">
+      <th:block th:each="item : ${page.missed}"><li th:replace="~{parts :: subgoal(${item}, '/', true, true)}"></li></th:block>
+    </ul>
+  </section>
+
+  <section th:unless="${page.goals.isEmpty()}">
+    <h2>Check in</h2>
+    <details class="checkin-row" th:each="view : ${page.goals}" name="checkin" th:classappend="'c-' + ${view.goal.category.color}">
+      <summary>
+        <span class="name" th:text="${view.goal.title}">Average weight</span>
+        <span class="figures-inline"><b th:text="${view.current}">76.76</b> <span th:text="${view.target}">to reach 75 kg</span></span>
+        <span class="pace" th:classappend="${view.paceClass}" th:text="${view.paceLabel}">On track</span>
+      </summary>
+      <form th:replace="~{parts :: checkin(${view}, '/', ${#temporals.format(today, 'yyyy-MM-dd')})}"></form>
+      <p><a th:href="@{/goals/{id}(id=${view.goal.id})}">Open goal</a></p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
