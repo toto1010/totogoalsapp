@@ -48,7 +48,7 @@ class GoalRepository(private val jdbc: JdbcClient) {
             .query { rs, _ -> goal(rs) }.list()
 
     fun years(): List<Int> =
-        jdbc.sql("select distinct year from goal order by year").query(Int::class.javaObjectType).list()
+        jdbc.sql("select distinct year from goal order by year").query { rs, _ -> rs.getInt("year") }.list()
 
     fun insert(goal: Goal): Long =
         bind(
