@@ -27,27 +27,22 @@ jobs:
             build/reports/tests
             build/test-results
 
-  image:
-    needs: test
-    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
+  arm:
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        with:
-          platforms: linux/arm64,linux/amd64
-          push: true
-          tags: |
-            ghcr.io/toto1010/totogoalsapp:latest
-            ghcr.io/toto1010/totogoalsapp:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - run: |
+          docker run -d --name pg -p 5432:5432 -e POSTGRES_PASSWORD=x postgres:16-alpine
+          sleep 8
+          docker exec pg psql -U postgres -c "create user app password 'pw'" -c "create database shared" -c "grant create on database shared to app"
+          docker exec pg psql -U postgres -d shared -c "create table public.other(x int)"
+          sed -e 's/your_database/shared/' -e 's/your_user/app/' -e 's/your_password/pw/' .env.example > .env
+          docker compose build -q
+          docker compose up -d
+          for i in $(seq 60); do curl -sf localhost:8090/ >/dev/null && break; sleep 1; done
+          docker compose logs goals | grep -E 'Started|ERROR|WARN' || true
+          docker image inspect ghcr.io/toto1010/totogoalsapp:latest --format 'E2E arch {{.Architecture}} size {{.Size}}'
+          docker stats --no-stream --format 'E2E mem {{.MemUsage}}' goals
+          pip install -q --break-system-packages playwright && python3 -m playwright install --with-deps chromium >/dev/null 2>&1
+          python3 e2e/e2e.py
+          docker exec pg psql -U postgres -d shared -c "\dt *.*" | grep -E 'goals|public'
